@@ -3,11 +3,12 @@ from core.settings import settings
 
 
 class GetProducts:
-    def __init__(self, token: str, device_id: int, user_agent: str, url: str):
+    def __init__(self, token: str, device_id: int, user_agent: str, url: str, query: str):
         self.token = token
         self.device_id = device_id
         self.user_agent = user_agent
         self.url = url
+        self.query = query
 
         self.cookies = {
             'x_guardium_token': self.token,
@@ -45,7 +46,7 @@ class GetProducts:
             'lat': '55.753462',
             'locale': 'ru',
             'lon': '37.62215',
-            'query': 'menu_130421 новогодняя елка',
+            'query': self.query,
             'resultset': 'catalog',
             'sort': 'popular',
             'spp': '30',
