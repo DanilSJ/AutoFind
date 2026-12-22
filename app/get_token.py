@@ -10,7 +10,7 @@ class WebdriverCookies:
         self.url = url or URL
         self.cookie_need = cookie_need or COOKIE_NEED
 
-    def get_token(self) -> str:
+    def get_token(self) -> tuple[str, str]:
         driver = Driver(
             uc=True,
             headed=False,
@@ -19,16 +19,32 @@ class WebdriverCookies:
         )
         try:
             driver.open(self.url)
+
+            token = None
+
             for i in range(3):
                 cookies = driver.execute_cdp_cmd("Network.getAllCookies", {})
+                session_id = driver.execute_script("""
+                             return window.localStorage.getItem('wbx__sessionID');
+                         """)
+
+                # validation_key = driver.execute_script("""
+                #              return window.localStorage.getItem('wbx-validation-key');
+                #          """)
+
                 for cookie in cookies.get("cookies"):
                     if cookie.get("name") == self.cookie_need:
-                        return cookie.get("value")
+                        token = cookie.get("value")
+
+
+                if token and session_id:
+                    return token, session_id
+
                 time.sleep(5)
             return None
         finally:
             driver.quit()
 
 
-def get_token() -> str:
+def get_token() -> tuple[str, str]:
     return WebdriverCookies().get_token()
