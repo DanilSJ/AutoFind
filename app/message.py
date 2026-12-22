@@ -1,0 +1,45 @@
+import time
+import requests
+
+
+class Message:
+    def __init__(self, cookies: dict, headers: dict, device_id: str):
+        self.cookies = cookies
+        self.headers = headers
+
+        self.device_id = device_id
+
+    def send_message(
+            self,
+            product_id: int,
+            message: str,
+            name: str,
+    ) -> list:
+        now = time.time()
+        ts = int(now * 1000)
+
+        data = {
+            "eventType": "message",
+            "clientCreatedAt": ts,
+            "message": {
+                "actionType": "create",
+                "text": message
+            },
+            "goodCard": {
+                "nmID": product_id,
+                "name": name
+            },
+            "chatID": ""
+        }
+
+        response = requests.post(
+            'https://www.wildberries.ru/__internal/chat/api/sellers-chat-1/v5/client/send',
+            cookies=self.cookies,
+            headers=self.headers,
+            data=data,
+        )
+
+        if response.status_code != 200:
+            return []
+
+        return response.json()
