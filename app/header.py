@@ -1,0 +1,21 @@
+def get_headers(url: str, device_id: str, user_agent: str, bearer: str) -> dict:
+    return {
+            'accept': '*/*',
+            'authorization': bearer,
+            'accept-language': 'en-GB,en-US;q=0.9,en;q=0.8,ru;q=0.7',
+            'deviceid': device_id,
+            'origin': 'https://www.wildberries.ru',
+            'priority': 'u=1, i',
+            'referer': url,
+            'sec-ch-ua': '"Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"',
+            'sec-ch-ua-mobile': '?1',
+            'sec-ch-ua-platform': '"Android"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-origin',
+            'user-agent': user_agent,
+            'x-queryid': f'qid93770432{str(device_id)}787694520261221181545',
+            'x-requested-with': 'XMLHttpRequest',
+            'x-spa-version': '14.37.2',
+            'x-userid': '0',
+        }
