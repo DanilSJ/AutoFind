@@ -1,9 +1,10 @@
 import time
+from http.cookiejar import MozillaCookieJar
 import requests
 
 
-class Message:
-    def __init__(self, cookies: dict, headers: dict, device_id: str):
+class WBMessage:
+    def __init__(self, cookies: MozillaCookieJar, headers: dict, device_id: str):
         self.cookies = cookies
         self.headers = headers
 

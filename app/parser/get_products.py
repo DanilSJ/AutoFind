@@ -1,9 +1,10 @@
+from http.cookiejar import MozillaCookieJar
 import requests
-from core.settings import settings
+from core.config import settings
 
 
 class Products:
-    def __init__(self, cookies: dict, headers: dict, query: str):
+    def __init__(self, cookies: MozillaCookieJar, headers: dict, query: str):
         self.cookies = cookies
         self.headers = headers
 

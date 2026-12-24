@@ -1,9 +1,10 @@
 import time
+from http.cookiejar import MozillaCookieJar
 import requests
 
 
 class Basket:
-    def __init__(self, cookies: dict, headers: dict, device_id: str):
+    def __init__(self, cookies: MozillaCookieJar, headers: dict, device_id: str):
         self.cookies = cookies
         self.headers = headers
 
