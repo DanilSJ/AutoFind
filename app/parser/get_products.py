@@ -1,15 +1,13 @@
-from http.cookiejar import MozillaCookieJar
 import requests
 from core.config import settings
 
 
 class Products:
-    def __init__(self, cookies: MozillaCookieJar, headers: dict, query: str):
+    def __init__(self, cookies: dict, headers: dict, query: str):
         self.cookies = cookies
         self.headers = headers
 
         self.query = query
-
 
         self.params = {
             'ab_testing': 'false',
@@ -31,7 +29,7 @@ class Products:
 
     def get_products(self) -> list:
         response = requests.get(
-            settings.WB_API_URL_GET_PRODUCTS,
+            url=settings.WB_API_URL_GET_PRODUCTS,
             params=self.params,
             cookies=self.cookies,
             headers=self.headers,
@@ -39,6 +37,9 @@ class Products:
 
         if response.status_code != 200:
             return []
+
+        if response.status_code == 498:
+            raise "Cookies expired"
 
         result = []
 

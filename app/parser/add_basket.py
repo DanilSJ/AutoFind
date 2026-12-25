@@ -4,7 +4,7 @@ import requests
 
 
 class Basket:
-    def __init__(self, cookies: MozillaCookieJar, headers: dict, device_id: str):
+    def __init__(self, cookies: dict, headers: dict, device_id: str):
         self.cookies = cookies
         self.headers = headers
 
@@ -16,12 +16,11 @@ class Basket:
             option_id: int,
             price: int,
             category_id: int,
-    ) -> list:
+    ):
         now = time.time()
-        ts = str(int(now * 1000))
-
+        ts = str(int(time.time() * 1000))
         params = {
-            'ts': ts,
+            'ts': "1798207725420", # TODO: Под вопросом ts
             'device_id': self.device_id,
         }
 
@@ -48,4 +47,8 @@ class Basket:
         if response.status_code != 200:
             return []
 
+        if response.status_code == 498:
+            raise "Cookies expired"
+
+        print(response.json())
         return response.json()
