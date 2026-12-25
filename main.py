@@ -1,6 +1,23 @@
-def main():
-    print("Hello from autofind!")
+import asyncio
+from aiogram import Bot, Dispatcher
+from core.config import settings
+from app import account_router, parser_router
 
+
+bot = Bot(token=settings.TELEGRAM_BOT_TOKEN)
+
+dp = Dispatcher()
+
+async def main():
+    dp.include_router(account_router)
+    dp.include_router(parser_router)
+
+    await dp.start_polling(bot)
 
 if __name__ == "__main__":
-    main()
+    print("Starting...")
+
+    try:
+        asyncio.run(main())
+    except Exception as e:
+        print(e)
