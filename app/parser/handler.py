@@ -1,3 +1,7 @@
+import asyncio
+import json
+import pathlib
+from urllib.parse import unquote
 from aiogram import Router
 from aiogram.filters import Command
 from aiogram.types import Message
@@ -10,11 +14,53 @@ from app.parser.order import Order
 from app.parser.get_products import Products
 from fake_useragent import UserAgent
 from app.parser.header import get_headers
-from http.cookiejar import MozillaCookieJar
 from core.config import settings
 
 router = Router()
 
+BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
+
+def load_cookies(file_path: pathlib.Path) -> dict[str, str]:
+    cookies = {}
+
+    with file_path.open("r", encoding="utf-8") as file:
+        for line in file:
+            line = line.strip()
+
+            if not line:
+                continue
+
+            if line.startswith("#HttpOnly_"):
+                line = line[len("#HttpOnly_"):]
+            elif line.startswith("#"):
+                continue
+
+            parts = line.split("\t")
+
+            if len(parts) == 7:
+                name = parts[5]
+                value = parts[6]
+                cookies[name] = value
+
+    return cookies
+
+def get_device_id(cookies: dict[str, str]) -> str | None:
+    raw_value = cookies.get("wb_ssr_context")
+
+    if not raw_value:
+        return None
+
+    try:
+        data = json.loads(unquote(raw_value))
+    except (json.JSONDecodeError, TypeError):
+        return None
+
+    device_id = data.get("deviceId")
+
+    if isinstance(device_id, str) and device_id.startswith("site_"):
+        return device_id
+
+    return None
 
 @router.message(Command("parsing"))
 async def parsing(message: Message):
@@ -27,21 +73,13 @@ async def parsing(message: Message):
         for db_account in db_accounts:
             user_agent = UserAgent().chrome
 
-            cookies = MozillaCookieJar(db_account.cookies)
-            cookies.load(ignore_discard=True, ignore_expires=True)
+            cookies = load_cookies(BASE_DIR / db_account.cookies_name)
 
-            session_id = next(
-                (cookie.value for cookie in cookies
-                 if cookie.name == "wbx__sessionID"),
-                None
-            )
-
-            if session_id is None:
-                raise ValueError("Cookie wbx__sessionID не найдена")
+            device_id = get_device_id(cookies)
 
             headers = get_headers(
                 url=db_account.category_url,
-                device_id=session_id,
+                device_id=device_id,
                 user_agent=user_agent,
                 bearer=db_account.bearer
             )
@@ -57,11 +95,11 @@ async def parsing(message: Message):
             basket = Basket(
                 cookies=cookies,
                 headers=headers,
-                device_id=session_id,
+                device_id=device_id,
             )
 
             for product in products[:settings.WB_LIMIT_PRODUCT]:
-                res = basket.add_basket(
+                basket.add_basket(
                     product_id=product["id"],
                     option_id=product["option_id"],
                     price=product["price"],
@@ -71,30 +109,31 @@ async def parsing(message: Message):
             order = Order(
                 cookies=cookies,
                 headers=headers,
-                device_id=session_id,
+                device_id=device_id,
+                t=BASE_DIR / db_account.cookies_name
             )
 
-            order.create_order()
+            await asyncio.to_thread(order.create_order)
 
             order.delete_order()
 
             wb_message = WBMessage(
                 cookies=cookies,
                 headers=headers,
-                device_id=session_id,
+                device_id=device_id,
             )
             for product in products[:settings.WB_LIMIT_PRODUCT]:
                 wb_message.send_message(
                     product_id=product["id"],
                     name=product["name"],
-                    message="",
+                    message="Здравствуйте3",
                 )
 
                 await create_product(
                     session=session,
                     product_id=product["id"],
                     name=product["name"],
-                    message="",
+                    message="Здравствуйте3",
                     category=product["category_id"],
                     brand=product["brand"],
                     seller=product["seller"],
