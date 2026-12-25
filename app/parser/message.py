@@ -4,7 +4,7 @@ import requests
 
 
 class WBMessage:
-    def __init__(self, cookies: MozillaCookieJar, headers: dict, device_id: str):
+    def __init__(self, cookies: dict, headers: dict, device_id: str):
         self.cookies = cookies
         self.headers = headers
 
@@ -42,5 +42,8 @@ class WBMessage:
 
         if response.status_code != 200:
             return []
+
+        if response.status_code == 498:
+            raise "Cookies expired"
 
         return response.json()
