@@ -1,39 +1,50 @@
 import time
-from http.cookiejar import MozillaCookieJar
 from seleniumbase import SB
 
 
 class Order:
-    def __init__(self, cookies: MozillaCookieJar, headers: dict, device_id: str):
+    def __init__(self, cookies: dict, headers: dict, device_id: str, t):
         self.cookies = cookies
         self.headers = headers
+        self.t = t
 
         self.device_id = device_id
 
     def create_order(self):
-        with SB(uc=True, headed=True) as sb:
-            sb.driver.execute_cdp_cmd(
-                "Network.enable", {}
-            )
+        with SB(
+                browser="chrome",
+                headless=False,
+                uc=True,
+                binary_location="/usr/bin/chromium",
+                chromium_arg="no-sandbox,disable-dev-shm-usage",
+        ) as sb:
 
-            sb.driver.execute_cdp_cmd(
-                "Network.setExtraHTTPHeaders",
-                {"headers": self.headers}
-            )
-
-            sb.open("https://www.wildberries.ru/lk/basket")
-
-            for name, value in self.cookies.items():
-                sb.driver.add_cookie({
+            cookies = [
+                {
                     "name": name,
                     "value": value,
-                    "path": "/"
-                })
+                    "path": "/",
+                }
+                for name, value in self.cookies.items()
+            ]
+
+            sb.add_cookies(cookies=cookies)
+
+
+            sb.open("https://www.wildberries.ru")
+            sb.refresh()
+            time.sleep(5)
+
+            # Переходим в корзину уже авторизованными
+            sb.open("https://www.wildberries.ru/lk/basket")
 
             sb.refresh()
 
-            sb.wait_for_text("К оформлению", timeout=20)
-            sb.click("text=К оформлению")
+            checkout_btn = '[data-testid="basket-checkout-button"]'
+
+            sb.wait_for_element_visible(checkout_btn, timeout=30)
+            sb.scroll_to(checkout_btn)
+            sb.click(checkout_btn)
 
             print("Нажата кнопка: К оформлению")
 
@@ -58,12 +69,14 @@ class Order:
             sb.open("https://www.wildberries.ru/lk/myorders/delivery")
 
             # Устанавливаем cookies
-            for name, value in self.cookies.items():
-                sb.driver.add_cookie({
-                    "name": name,
-                    "value": value,
-                    "path": "/"
-                })
+            for cookie in self.cookies:
+                if not cookie.is_expired():
+                    sb.driver.add_cookie({
+                        "name": cookie.name,
+                        "value": cookie.value,
+                        "path": cookie.path or "/",
+                        "secure": cookie.secure,
+                    })
 
             sb.refresh()
             time.sleep(3)
