@@ -8,7 +8,7 @@ load_dotenv()
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
 
 class Settings(BaseSettings):
-    WB_API_URL_GET_PRODUCTS: str = "https://www.wildberries.ru/__internal/u-search/exactmatch/ru/common/v18/search"
+    WB_API_URL_GET_PRODUCTS: str = "https://www.wildberries.ru/__internal/search/exactmatch/ru/common/v18/search"
 
     TELEGRAM_BOT_TOKEN: str = getenv("TELEGRAM_BOT_TOKEN")
 
