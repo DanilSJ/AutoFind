@@ -1,3 +1,4 @@
+import pathlib
 from pathlib import Path
 from uuid import uuid4
 from aiogram import Router, F, Bot
@@ -11,7 +12,8 @@ from core.models import db_helper
 
 router = Router()
 
-COOKIES_DIR = Path("cookies")
+BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
+COOKIES_DIR = BASE_DIR / "cookies"
 COOKIES_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -38,7 +40,7 @@ async def accounts(message: Message):
         for db_account in db_accounts:
             mess += f"""
             id: {db_account.id}
-            Название: {db_account.acount_name}
+            Название: {db_account.account_name}
             Cookies: {db_account.cookies_name}
             Категория: {db_account.category}
             Категория ссылка: {db_account.category_url}
@@ -90,7 +92,7 @@ async def account_file(
         await message.answer(f"Ошибка при скачивании файла. Попробуйте ещё раз. {e}")
         return
 
-    await state.update_data(waiting_for_file = file_path)
+    await state.update_data(cookies_name=str(file_path))
     await state.set_state(AccountStates.account_name)
 
     await message.answer("Файл успешно сохранён!")
@@ -108,7 +110,7 @@ async def account_name(
     if not message:
         return await message.answer("Напишите название аккаунта")
 
-    await state.update_data(acount_name = message.text)
+    await state.update_data(account_name = message.text)
     await state.set_state(AccountStates.category)
 
 
@@ -201,10 +203,10 @@ async def account_seller(
     await state.update_data(bearer = message.text)
 
     data = await state.get_data()
-    await state.clear()
-
 
     async with db_helper.scoped_session_dependency() as session:
+        await state.clear()
+
         try:
             await create_account(
                 session=session,
@@ -212,7 +214,7 @@ async def account_seller(
                 cookies_name=data["cookies_name"],
                 category=data["category"],
                 category_url=data["category_url"],
-                rating=data["rating"],
+                rating=int(data["rating"]),
                 brand=data["brand"],
                 seller=data["seller"],
                 bearer=data["bearer"],
