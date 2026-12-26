@@ -98,36 +98,43 @@ async def parsing(message: Message):
                 device_id=device_id,
             )
 
+            basket_count = 0
             for product in products[:settings.WB_LIMIT_PRODUCT]:
-                basket.add_basket(
+                res = basket.add_basket(
                     product_id=product["id"],
                     option_id=product["option_id"],
                     price=product["price"],
                     category_id=product["category_id"],
                 )
+                if res.status_code == 200:
+                    basket_count+=1
 
             order = Order(
                 cookies=cookies,
                 headers=headers,
                 device_id=device_id,
-                t=BASE_DIR / db_account.cookies_name
+                localstorage=BASE_DIR / db_account.localstorage
             )
 
             await asyncio.to_thread(order.create_order)
 
-            order.delete_order()
+            delete_order = await asyncio.to_thread(order.delete_order)
 
             wb_message = WBMessage(
                 cookies=cookies,
                 headers=headers,
                 device_id=device_id,
             )
+            send_message_count = 0
             for product in products[:settings.WB_LIMIT_PRODUCT]:
-                wb_message.send_message(
+                res = wb_message.send_message(
                     product_id=product["id"],
                     name=product["name"],
                     message="Здравствуйте3",
                 )
+
+                if res.status_code == 200:
+                    send_message_count+=1
 
                 await create_product(
                     session=session,
@@ -139,5 +146,12 @@ async def parsing(message: Message):
                     seller=product["seller"],
                     success=True,
                 )
+
+            await message.answer(f"""
+            Аккаунт ([{db_account.id}] {db_account.name}) отработал
+            Получено заказов: {len(products)}
+            Добавлено в корзину: {basket_count}
+            Оформило возвратов: {delete_order}
+            Отправлено сообщений: {send_message_count}""")
 
         return await message.answer("Все аккаунты отработали")
