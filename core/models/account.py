@@ -13,3 +13,4 @@ class Account(Base):
     brand: Mapped[str] = mapped_column(String)
     seller: Mapped[str] = mapped_column(String)
     is_active: Mapped[bool] = mapped_column(Boolean)
+    localstorage: Mapped[str] = mapped_column(String)
