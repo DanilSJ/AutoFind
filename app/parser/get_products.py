@@ -28,7 +28,7 @@ class Products:
         }
 
 
-    def get_products(self) -> list:
+    def get_products(self, rating: int | None = None, brand: str | None = None, seller: str | None = None) -> list:
         response = requests.get(
             url=settings.WB_API_URL_GET_PRODUCTS,
             params=self.params,
@@ -45,6 +45,16 @@ class Products:
         result = []
 
         for product in response.json().get("products", []):
+
+            if seller is not None and product.get("supplier") != seller:
+                continue
+
+            if rating is not None and (product.get("feedbacks") or 0) <= rating:
+                continue
+
+            if brand is not None and product.get("brand") != brand:
+                continue
+
             sizes = product.get("sizes", [])
             size = sizes[0] if sizes else {}
 
