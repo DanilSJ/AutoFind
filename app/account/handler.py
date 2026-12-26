@@ -29,6 +29,7 @@ class AccountStates(StatesGroup):
     seller = State()
     bearer = State()
     localstorage = State()
+    message = State()
 
 
 @router.message(Command("accounts"))
@@ -235,6 +236,20 @@ async def account_localstorage(
         return await message.answer(f"Ошибка при скачивании файла. Попробуйте ещё раз. {e}")
 
     await state.update_data(localstorage=str(file_path))
+    await state.set_state(AccountStates.message)
+
+    return await message.answer("Напишите сообщение которое будет отправляться продавцу")
+
+
+@router.message(
+    AccountStates.message,
+    F.text
+)
+async def account_message(
+    message: Message,
+    state: FSMContext,
+):
+    await state.update_data(message = message.text)
 
     data = await state.get_data()
 
@@ -253,7 +268,9 @@ async def account_localstorage(
                 seller=data["seller"],
                 bearer=data["bearer"],
                 localstorage=data["localstorage"],
+                message=data["message"],
             )
             return await message.answer("Вы успешно создали аккаунт")
         except Exception as e:
             return await message.answer(f"Ошибка не удалось создать аккаунт {e}")
+
