@@ -1,4 +1,5 @@
 import requests
+from app.parser.error import CookiesExpiredError
 from core.config import settings
 
 
@@ -39,7 +40,7 @@ class Products:
             return []
 
         if response.status_code == 498:
-            raise "Cookies expired"
+            raise CookiesExpiredError("Cookies expired")
 
         result = []
 
