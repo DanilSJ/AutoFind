@@ -1,6 +1,6 @@
 import time
-from http.cookiejar import MozillaCookieJar
 import requests
+from app.parser.error import CookiesExpiredError
 
 
 class WBMessage:
@@ -44,6 +44,6 @@ class WBMessage:
             return []
 
         if response.status_code == 498:
-            raise "Cookies expired"
+            raise CookiesExpiredError("Cookies expired")
 
         return response
