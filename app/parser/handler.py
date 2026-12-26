@@ -3,7 +3,7 @@ import pathlib
 from aiogram import Router
 from aiogram.filters import Command
 from aiogram.types import Message
-from app.account.crud import get_accounts
+from app.account.crud import get_accounts, deactivate_accounts
 from app.parser.cookies import load_cookies
 from app.parser.crud import create_product
 from app.parser.deviceid import get_device_id
@@ -121,6 +121,7 @@ async def parsing(message: Message):
                             Оформило возвратов: {delete_order}
                             Отправлено сообщений: {send_message_count}""")
             except CookiesExpiredError:
+                await deactivate_account(session, db_account.id)
                 await message.answer("Cookies или LocalStorage истек необходимо создать новый аккаунт, для других аккаунтов парсинг продолжится")
                 continue
 
