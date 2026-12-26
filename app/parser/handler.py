@@ -50,7 +50,11 @@ async def parsing(message: Message):
                     query=db_account.category
                 )
 
-                products = products.get_products()
+                products = products.get_products(
+                    rating=db_account.rating,
+                    brand=db_account.brand,
+                    seller=db_account.seller,
+                )
 
                 basket = Basket(
                     cookies=cookies,
