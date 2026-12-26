@@ -44,7 +44,7 @@ async def get_accounts(
 
     return accounts.scalars().all()
 
-async def deactivate_accounts(
+async def deactivate_account(
     session: AsyncSession,
     account_id: int,
 ) -> Account | None:
