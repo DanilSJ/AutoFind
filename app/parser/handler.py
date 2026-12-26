@@ -97,7 +97,7 @@ async def parsing(message: Message):
                     res = wb_message.send_message(
                         product_id=product["id"],
                         name=product["name"],
-                        message=settings.WB_MESSAGE,
+                        message=db_account.message,
                     )
 
                     if res.status_code == 200:
@@ -107,7 +107,7 @@ async def parsing(message: Message):
                         session=session,
                         product_id=product["id"],
                         name=product["name"],
-                        message=settings.WB_MESSAGE,
+                        message=db_account.message,
                         category=product["category_id"],
                         brand=product["brand"],
                         seller=product["seller"],
