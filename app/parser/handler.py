@@ -66,7 +66,8 @@ async def parsing(message: Message):
                         price=product["price"],
                         category_id=product["category_id"],
                     )
-                    if res.status_code == 200:
+
+                    if res.status_code == 200 and res.json()["state"] == 0:
                         basket_count += 1
 
                 order = Order(
