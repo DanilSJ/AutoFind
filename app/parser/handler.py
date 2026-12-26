@@ -3,7 +3,7 @@ import pathlib
 from aiogram import Router
 from aiogram.filters import Command
 from aiogram.types import Message
-from app.account.crud import get_accounts, deactivate_accounts
+from app.account.crud import get_accounts, deactivate_account
 from app.parser.cookies import load_cookies
 from app.parser.crud import create_product
 from app.parser.deviceid import get_device_id
