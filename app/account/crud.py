@@ -14,6 +14,7 @@ async def create_account(
     seller: str,
     bearer: str,
     localstorage: str,
+    message: str,
 ) -> Account:
     account = Account(
         account_name=account_name,
@@ -26,6 +27,7 @@ async def create_account(
         is_active=True,
         bearer=bearer,
         localstorage=localstorage,
+        message=message,
     )
     session.add(account)
 
