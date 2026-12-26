@@ -1,41 +1,62 @@
+import json
 import time
 from seleniumbase import SB
 
 
 class Order:
-    def __init__(self, cookies: dict, headers: dict, device_id: str, t):
+    def __init__(self, cookies: dict, headers: dict, device_id: str, localstorage: str):
         self.cookies = cookies
         self.headers = headers
-        self.t = t
+
+        self.localstorage = localstorage
 
         self.device_id = device_id
 
+        self.browser = "chrome"
+        self.headless = False
+        self.uc = True
+        self.binary_location = "/usr/bin/chromium"
+        self.chromium_arg = "no-sandbox,disable-dev-shm-usage"
+
+    def _cookies(self, sb):
+        cookies = [
+            {
+                "name": name,
+                "value": value,
+                "path": "/",
+            }
+            for name, value in self.cookies.items()
+        ]
+
+        sb.add_cookies(cookies=cookies)
+
+    def _localstorage(self, sb):
+        with open(self.localstorage, "r", encoding="utf-8") as f:
+            local_storage = json.load(f)
+
+        for key, value in local_storage.items():
+            sb.driver.execute_script(
+                "window.localStorage.setItem(arguments[0], arguments[1]);",
+                key,
+                value
+            )
+
     def create_order(self):
         with SB(
-                browser="chrome",
-                headless=False,
-                uc=True,
-                binary_location="/usr/bin/chromium",
-                chromium_arg="no-sandbox,disable-dev-shm-usage",
+                browser=self.browser,
+                headless=self.headless,
+                uc=self.uc,
+                binary_location=self.binary_location,
+                chromium_arg=self.chromium_arg,
         ) as sb:
-
-            cookies = [
-                {
-                    "name": name,
-                    "value": value,
-                    "path": "/",
-                }
-                for name, value in self.cookies.items()
-            ]
-
-            sb.add_cookies(cookies=cookies)
-
-
             sb.open("https://www.wildberries.ru")
+
+            self._cookies(sb)
+            self._localstorage(sb)
+
             sb.refresh()
             time.sleep(5)
 
-            # Переходим в корзину уже авторизованными
             sb.open("https://www.wildberries.ru/lk/basket")
 
             sb.refresh()
@@ -46,78 +67,60 @@ class Order:
             sb.scroll_to(checkout_btn)
             sb.click(checkout_btn)
 
-            print("Нажата кнопка: К оформлению")
-
             time.sleep(2)
 
-            sb.wait_for_text("Заказать", timeout=20)
-            sb.click("text=Заказать")
+            checkout_btn = '[data-testid="basket-submit-order-button"]'
 
-            print("Нажата кнопка: Заказать")
+            sb.wait_for_element_visible(checkout_btn, timeout=30)
+            sb.scroll_to(checkout_btn)
+            sb.click(checkout_btn)
 
-            time.sleep(3)
+    def delete_order(self) -> int:
+        with SB(
+                browser=self.browser,
+                headless=self.headless,
+                uc=self.uc,
+                binary_location=self.binary_location,
+                chromium_arg=self.chromium_arg,
+        ) as sb:
+            sb.open("https://www.wildberries.ru")
 
-    def delete_order(self):
-        with SB(uc=True, headed=True) as sb:
-            sb.driver.execute_cdp_cmd("Network.enable", {})
-
-            sb.driver.execute_cdp_cmd(
-                "Network.setExtraHTTPHeaders",
-                {"headers": self.headers}
-            )
-
-            sb.open("https://www.wildberries.ru/lk/myorders/delivery")
-
-            # Устанавливаем cookies
-            for cookie in self.cookies:
-                if not cookie.is_expired():
-                    sb.driver.add_cookie({
-                        "name": cookie.name,
-                        "value": cookie.value,
-                        "path": cookie.path or "/",
-                        "secure": cookie.secure,
-                    })
+            self._cookies(sb)
+            self._localstorage(sb)
 
             sb.refresh()
             time.sleep(3)
 
+            sb.open("https://www.wildberries.ru/lk/myorders/delivery")
+
             count = 0
 
+            cancel_selector = ".product__cancel-btn.btn-base"
+
+            confirm_selector = (
+                "button.mo-button.submitButton--Sevsn"
+            )
+
             while True:
-                cancel_xpath = (
-                    "//*[normalize-space(text())='Отменить заказ']"
-                )
-
-                buttons = sb.find_elements("xpath", cancel_xpath)
-
-                buttons = [
-                    btn for btn in buttons
-                    if btn.is_displayed() and btn.is_enabled()
-                ]
-
-                if not buttons:
-                    break
-
                 try:
-                    sb.click("xpath", f"({cancel_xpath})[1]")
-
-                    time.sleep(1)
-
-                    confirm_xpath = (
-                        "//*[normalize-space(text())="
-                        "'Отменить заказ бесплатно']"
+                    sb.wait_for_element_visible(
+                        cancel_selector,
+                        timeout=10
                     )
+
+                    sb.uc_click(cancel_selector)
 
                     sb.wait_for_element_visible(
-                        "xpath", confirm_xpath, timeout=10
+                        confirm_selector,
+                        timeout=15
                     )
 
-                    sb.click("xpath", f"({confirm_xpath})[1]")
+                    sb.uc_click(confirm_selector)
 
                     count += 1
 
-                    time.sleep(1)
-
                 except Exception as e:
-                    print(f"Ошибка: {e}")
+                    print(f"Ошибка при отмене заказа: {e}")
                     break
+
+            return count
