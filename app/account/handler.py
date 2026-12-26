@@ -15,6 +15,8 @@ router = Router()
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
 COOKIES_DIR = BASE_DIR / "cookies"
 COOKIES_DIR.mkdir(parents=True, exist_ok=True)
+LOCALSTORAGE_DIR = BASE_DIR / "localstorage"
+LOCALSTORAGE_DIR.mkdir(parents=True, exist_ok=True)
 
 
 class AccountStates(StatesGroup):
@@ -26,6 +28,7 @@ class AccountStates(StatesGroup):
     brand = State()
     seller = State()
     bearer = State()
+    localstorage = State()
 
 
 @router.message(Command("accounts"))
@@ -73,12 +76,10 @@ async def account_file(
     document = message.document
 
     if not document.file_name or not document.file_name.lower().endswith(".txt"):
-        await message.answer("Отправьте файл в формате .txt")
-        return
+        return await message.answer("Отправьте файл в формате .txt")
 
     if document.file_size and document.file_size > 5 * 1024 * 1024:
-        await message.answer("Размер файла не должен превышать 5 МБ")
-        return
+        return await message.answer("Размер файла не должен превышать 5 МБ")
 
     file_path = COOKIES_DIR / f"{message.from_user.id}_{uuid4().hex}.txt"
 
@@ -89,8 +90,7 @@ async def account_file(
         )
     except Exception as e:
         file_path.unlink(missing_ok=True)
-        await message.answer(f"Ошибка при скачивании файла. Попробуйте ещё раз. {e}")
-        return
+        return await message.answer(f"Ошибка при скачивании файла. Попробуйте ещё раз. {e}")
 
     await state.update_data(cookies_name=str(file_path))
     await state.set_state(AccountStates.account_name)
@@ -201,6 +201,40 @@ async def account_seller(
     state: FSMContext,
 ):
     await state.update_data(bearer = message.text)
+    await state.set_state(AccountStates.localstorage)
+
+    return await message.answer("Отправьте файл LocalStorage")
+
+
+@router.message(
+    AccountStates.localstorage,
+    F.document
+)
+async def account_localstorage(
+    message: Message,
+    state: FSMContext,
+    bot: Bot
+):
+    document = message.document
+
+    if not document.file_name or not document.file_name.lower().endswith(".json"):
+        return await message.answer("Отправьте файл в формате .json")
+
+    if document.file_size and document.file_size > 25 * 1024 * 1024:
+        return await message.answer("Размер файла не должен превышать 25 МБ")
+
+    file_path = LOCALSTORAGE_DIR / f"{message.from_user.id}_{uuid4().hex}.txt"
+
+    try:
+        await bot.download(
+            document,
+            destination=file_path
+        )
+    except Exception as e:
+        file_path.unlink(missing_ok=True)
+        return await message.answer(f"Ошибка при скачивании файла. Попробуйте ещё раз. {e}")
+
+    await state.update_data(localstorage=str(file_path))
 
     data = await state.get_data()
 
@@ -218,6 +252,7 @@ async def account_seller(
                 brand=data["brand"],
                 seller=data["seller"],
                 bearer=data["bearer"],
+                localstorage=data["localstorage"],
             )
             return await message.answer("Вы успешно создали аккаунт")
         except Exception as e:
