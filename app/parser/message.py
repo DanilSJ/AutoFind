@@ -15,7 +15,7 @@ class WBMessage:
             product_id: int,
             message: str,
             name: str,
-    ) -> list:
+    ):
         now = time.time()
         ts = int(now * 1000)
 
@@ -46,4 +46,4 @@ class WBMessage:
         if response.status_code == 498:
             raise "Cookies expired"
 
-        return response.json()
+        return response
