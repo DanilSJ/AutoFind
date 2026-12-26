@@ -1,0 +1,13 @@
+from aiogram import Router
+from aiogram.filters import CommandStart
+from aiogram.types import Message
+
+router = Router()
+
+@router.message(CommandStart)
+async def start_handler(message: Message):
+    return await message.answer("""
+    /account - Создать аккаунт
+    /accounts - Активные аккаунты
+    /parsing - Начать парсинг
+    """)
