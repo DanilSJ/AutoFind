@@ -1,5 +1,4 @@
 import pathlib
-from pathlib import Path
 from uuid import uuid4
 from aiogram import Router, F, Bot
 from aiogram.filters import Command
@@ -160,6 +159,10 @@ async def account_rating(
     state: FSMContext,
 ):
     await state.update_data(rating = message.text)
+
+    if not message.text.isdigit():
+        return await message.answer("Введите число!")
+
     await state.set_state(AccountStates.brand)
 
 
