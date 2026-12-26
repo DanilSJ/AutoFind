@@ -1,0 +1,2 @@
+class CookiesExpiredError(Exception):
+    pass
