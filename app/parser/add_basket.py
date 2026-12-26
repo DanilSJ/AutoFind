@@ -50,5 +50,4 @@ class Basket:
         if response.status_code == 498:
             raise "Cookies expired"
 
-        print(response.json())
-        return response.json()
+        return response
