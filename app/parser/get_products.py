@@ -27,86 +27,100 @@ class Products:
             'suppressSpellcheck': 'false',
         }
 
-
-    def get_products(self, rating: int | None = None, brand: str | None = None, seller: str | None = None) -> list:
-        response = requests.get(
-            url=settings.WB_API_URL_GET_PRODUCTS,
-            params=self.params,
-            cookies=self.cookies,
-            headers=self.headers,
-        )
-
-        if response.status_code != 200:
-            return []
-
-        if response.status_code == 498:
-            raise CookiesExpiredError("Cookies expired")
+    def get_products(
+            self,
+            rating: int | None = None,
+            brand: str | None = None,
+            seller: str | None = None,
+    ) -> list:
 
         result = []
 
-        for product in response.json().get("products", []):
+        for page in range(1, settings.WB_LIMIT_PRODUCT / 100):
+            params = self.params.copy()
+            params["page"] = page
 
-            if seller is not None and product.get("supplier") != seller:
-                continue
-
-            if rating is not None and (product.get("feedbacks") or 0) <= rating:
-                continue
-
-            if brand is not None and product.get("brand") != brand:
-                continue
-
-            sizes = product.get("sizes", [])
-            size = sizes[0] if sizes else {}
-
-            price_data = size.get("price", {})
-
-            basic_price = price_data.get("basic", 0)
-            product_price = price_data.get("product", 0)
-
-            discount = (
-                round((1 - product_price / basic_price) * 100)
-                if basic_price else 0
+            response = requests.get(
+                url=settings.WB_API_URL_GET_PRODUCTS,
+                params=params,
+                cookies=self.cookies,
+                headers=self.headers,
             )
 
-            result.append({
-                "id": product.get("id"),
-                "name": product.get("name"),
+            if response.status_code == 498:
+                raise CookiesExpiredError("Cookies expired")
 
-                "brand": product.get("brand"),
-                "brand_id": product.get("brandId"),
+            if response.status_code != 200:
+                continue
 
-                "seller": product.get("supplier"),
-                "seller_id": product.get("supplierId"),
-                "seller_rating": product.get("supplierRating"),
+            products = response.json().get("products", [])
 
-                "price": product_price,
-                "basic_price": basic_price,
-                "discount_percent": discount,
+            if not products:
+                break
 
-                "rating": product.get("reviewRating"),
-                "feedbacks": product.get("feedbacks"),
+            for product in products:
 
-                "colors": [
-                    color.get("name")
-                    for color in product.get("colors", [])
-                ],
+                if seller is not None and product.get("supplier") != seller:
+                    continue
 
-                "weight": product.get("weight"),
-                "volume": product.get("volume"),
+                if rating is not None and (product.get("feedbacks") or 0) <= rating:
+                    continue
 
-                "photos_count": product.get("pics"),
-                "quantity": product.get("totalQuantity"),
+                if brand is not None and product.get("brand") != brand:
+                    continue
 
-                "category_id": product.get("subjectId"),
-                "parent_category_id": product.get("subjectParentId"),
+                sizes = product.get("sizes", [])
+                size = sizes[0] if sizes else {}
 
-                "option_id": size.get("optionId"),
-                "warehouse_id": size.get("wh"),
+                price_data = size.get("price", {})
 
-                "cashback": price_data.get("cashback", 0),
-                "wallet_discount": price_data.get("wallet", 0),
-                "logistics": price_data.get("logistics", 0),
-                "return_price": price_data.get("return", 0),
-            })
+                basic_price = price_data.get("basic", 0)
+                product_price = price_data.get("product", 0)
+
+                discount = (
+                    round((1 - product_price / basic_price) * 100)
+                    if basic_price else 0
+                )
+
+                result.append({
+                    "id": product.get("id"),
+                    "name": product.get("name"),
+
+                    "brand": product.get("brand"),
+                    # "brand_id": product.get("brandId"),
+
+                    "seller": product.get("supplier"),
+                    # "seller_id": product.get("supplierId"),
+                    # "seller_rating": product.get("supplierRating"),
+
+                    # "price": product_price,
+                    # "basic_price": basic_price,
+                    # "discount_percent": discount,
+
+                    # "rating": product.get("reviewRating"),
+                    # "feedbacks": product.get("feedbacks"),
+
+                    # "colors": [
+                    #     color.get("name")
+                    #     for color in product.get("colors", [])
+                    # ],
+                    #
+                    # "weight": product.get("weight"),
+                    # "volume": product.get("volume"),
+                    #
+                    # "photos_count": product.get("pics"),
+                    # "quantity": product.get("totalQuantity"),
+                    #
+                    # "category_id": product.get("subjectId"),
+                    # "parent_category_id": product.get("subjectParentId"),
+                    #
+                    # "option_id": size.get("optionId"),
+                    # "warehouse_id": size.get("wh"),
+                    #
+                    # "cashback": price_data.get("cashback", 0),
+                    # "wallet_discount": price_data.get("wallet", 0),
+                    # "logistics": price_data.get("logistics", 0),
+                    # "return_price": price_data.get("return", 0),
+                })
 
         return result
