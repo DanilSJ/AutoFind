@@ -59,10 +59,10 @@ async def parsing(message: Message):
                         seller=db_account.seller,
                     )
 
-                    # if not products:
-                    #     await message.answer(f" [{db_account.id}] {db_account.account_name} - Не удалось собрать товары")
-                    #     continue
-                    #
+                    if not products:
+                        await message.answer(f" [{db_account.id}] {db_account.account_name} - Не удалось собрать товары")
+                        continue
+
                     # basket = Basket(
                     #     cookies=cookies,
                     #     headers=headers,
