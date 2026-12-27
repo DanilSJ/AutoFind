@@ -31,104 +31,105 @@ async def parsing(message: Message):
 
         for db_account in db_accounts:
             try:
-                await message.answer(f"[{db_account.id}] {db_account.account_name} - Начался парсинг")
+                if db_account.is_active:
+                    await message.answer(f"[{db_account.id}] {db_account.account_name} - Начался парсинг")
 
-                user_agent = UserAgent().chrome
+                    user_agent = UserAgent().chrome
 
-                cookies = load_cookies(BASE_DIR / db_account.cookies_name)
+                    cookies = load_cookies(BASE_DIR / db_account.cookies_name)
 
-                device_id = get_device_id(cookies)
+                    device_id = get_device_id(cookies)
 
-                headers = get_headers(
-                    url=db_account.category_url,
-                    device_id=device_id,
-                    user_agent=user_agent,
-                    bearer=db_account.bearer
-                )
-
-                products = Products(
-                    cookies=cookies,
-                    headers=headers,
-                    query=db_account.category
-                )
-
-                products = products.get_products(
-                    rating=db_account.rating,
-                    brand=db_account.brand,
-                    seller=db_account.seller,
-                )
-                if not products:
-                    await message.answer(f" [{db_account.id}] {db_account.account_name} - Не удалось собрать товары")
-                    continue
-
-                basket = Basket(
-                    cookies=cookies,
-                    headers=headers,
-                    device_id=device_id,
-                )
-
-                basket_count = 0
-                for product in products[:settings.WB_LIMIT_PRODUCT]:
-                    res = basket.add_basket(
-                        product_id=product["id"],
-                        option_id=product["option_id"],
-                        price=product["price"],
-                        category_id=product["category_id"],
+                    headers = get_headers(
+                        url=db_account.category_url,
+                        device_id=device_id,
+                        user_agent=user_agent,
+                        bearer=db_account.bearer
                     )
 
-                    if res.status_code == 200 and res.json()["state"] == 0:
-                        basket_count += 1
+                    products = Products(
+                        cookies=cookies,
+                        headers=headers,
+                        query=db_account.category
+                    )
 
-                try:
-                    order = Order(
+                    products = products.get_products(
+                        rating=db_account.rating,
+                        brand=db_account.brand,
+                        seller=db_account.seller,
+                    )
+                    if not products:
+                        await message.answer(f" [{db_account.id}] {db_account.account_name} - Не удалось собрать товары")
+                        continue
+
+                    basket = Basket(
                         cookies=cookies,
                         headers=headers,
                         device_id=device_id,
-                        localstorage=BASE_DIR / db_account.localstorage
                     )
 
-                    await asyncio.to_thread(order.create_order)
+                    basket_count = 0
+                    for product in products[:settings.WB_LIMIT_PRODUCT]:
+                        res = basket.add_basket(
+                            product_id=product["id"],
+                            option_id=product["option_id"],
+                            price=product["price"],
+                            category_id=product["category_id"],
+                        )
 
-                    delete_order = await asyncio.to_thread(order.delete_order)
-                except Exception as e:
-                    await message.answer(f"[{db_account.id}] {db_account.account_name} - {e}")
-                    continue
+                        if res.status_code == 200 and res.json()["state"] == 0:
+                            basket_count += 1
 
-                wb_message = WBMessage(
-                    cookies=cookies,
-                    headers=headers,
-                    device_id=device_id,
-                )
+                    try:
+                        order = Order(
+                            cookies=cookies,
+                            headers=headers,
+                            device_id=device_id,
+                            localstorage=BASE_DIR / db_account.localstorage
+                        )
 
-                send_message_count = 0
+                        await asyncio.to_thread(order.create_order)
 
-                for product in products[:settings.WB_LIMIT_PRODUCT]:
-                    res = wb_message.send_message(
-                        product_id=product["id"],
-                        name=product["name"],
-                        message=db_account.message,
+                        delete_order = await asyncio.to_thread(order.delete_order)
+                    except Exception as e:
+                        await message.answer(f"[{db_account.id}] {db_account.account_name} - {e}")
+                        continue
+
+                    wb_message = WBMessage(
+                        cookies=cookies,
+                        headers=headers,
+                        device_id=device_id,
                     )
 
-                    if res and res.status_code == 200:
-                        send_message_count += 1
+                    send_message_count = 0
 
-                    await create_product(
-                        session=session,
-                        product_id=product["id"],
-                        name=product["name"],
-                        message=db_account.message,
-                        category=db_account.category,
-                        brand=product["brand"],
-                        seller=product["seller"],
-                        success=True,
-                    )
+                    for product in products[:settings.WB_LIMIT_PRODUCT]:
+                        res = wb_message.send_message(
+                            product_id=product["id"],
+                            name=product["name"],
+                            message=db_account.message,
+                        )
 
-                await message.answer(f"""
-                            [{db_account.id}] {db_account.account_name} - Аккаунт отработал
-                            Получено заказов: {len(products)}
-                            Добавлено в корзину: {basket_count}
-                            Оформило возвратов: {delete_order}
-                            Отправлено сообщений: {send_message_count}""")
+                        if res and res.status_code == 200:
+                            send_message_count += 1
+
+                        await create_product(
+                            session=session,
+                            product_id=product["id"],
+                            name=product["name"],
+                            message=db_account.message,
+                            category=db_account.category,
+                            brand=product["brand"],
+                            seller=product["seller"],
+                            success=True,
+                        )
+
+                    await message.answer(f"""
+                                [{db_account.id}] {db_account.account_name} - Аккаунт отработал
+    Получено заказов: {len(products)}
+    Добавлено в корзину: {basket_count}
+    Оформило возвратов: {delete_order}
+    Отправлено сообщений: {send_message_count}""")
             except CookiesExpiredError:
                 await deactivate_account(session, db_account.id)
                 await message.answer(f"[{db_account.id}] {db_account.account_name} - Cookies или LocalStorage истек необходимо создать новый аккаунт, для других аккаунтов парсинг продолжится")
