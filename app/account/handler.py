@@ -1,11 +1,11 @@
 import pathlib
 from uuid import uuid4
 from aiogram import Router, F, Bot
-from aiogram.filters import Command
+from aiogram.filters import Command, CommandObject
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import Message
-from app.account.crud import create_account, get_accounts
+from app.account.crud import create_account, get_accounts, deactivate_account
 from core.models import db_helper
 
 
@@ -62,6 +62,21 @@ async def account(message: Message, state: FSMContext):
         "Предоставьте TXT файл с Cookies для одного аккаунта"
     )
 
+
+@router.message(Command("account_deactivate"))
+async def account_deactivate(message: Message, command: CommandObject):
+    if not command.args:
+        return await message.answer(
+            "Укажите идентификатор аккаунта.\n"
+            "Пример: /account_deactivate 20"
+        )
+
+    account_id = int(command.args)
+
+    async with db_helper.scoped_session_dependency() as session:
+        await deactivate_account(session=session, account_id=account_id)
+
+    return await message.answer("Аккаунт отключен")
 
 @router.message(
     AccountStates.waiting_for_file,
