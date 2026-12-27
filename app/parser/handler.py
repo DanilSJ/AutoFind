@@ -92,6 +92,7 @@ async def parsing(message: Message):
                     delete_order = await asyncio.to_thread(order.delete_order)
                 except Exception as e:
                     await message.answer(f"[{db_account.id}] {db_account.account_name} - {e}")
+                    continue
 
                 wb_message = WBMessage(
                     cookies=cookies,
