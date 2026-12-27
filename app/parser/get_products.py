@@ -36,7 +36,7 @@ class Products:
 
         result = []
 
-        for page in range(1, settings.WB_LIMIT_PRODUCT / 100):
+        for page in range(1, settings.WB_LIMIT_PRODUCT // 100 + 1):
             params = self.params.copy()
             params["page"] = page
 
