@@ -15,6 +15,7 @@ class Order:
         self.browser = "chrome"
         self.headless = True
         self.uc = True
+        self.xvfb = True
         self.binary_location = "/usr/bin/chromium"
         self.chromium_arg = "no-sandbox,disable-dev-shm-usage"
 
@@ -46,6 +47,7 @@ class Order:
                 browser=self.browser,
                 headless=self.headless,
                 uc=self.uc,
+                xvfb=self.xvfb,
                 binary_location=self.binary_location,
                 chromium_arg=self.chromium_arg,
         ) as sb:
@@ -80,6 +82,7 @@ class Order:
                 browser=self.browser,
                 headless=self.headless,
                 uc=self.uc,
+                xvfb=self.xvfb,
                 binary_location=self.binary_location,
                 chromium_arg=self.chromium_arg,
         ) as sb:
