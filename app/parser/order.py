@@ -13,7 +13,7 @@ class Order:
         self.device_id = device_id
 
         self.browser = "chrome"
-        self.headless = False
+        self.headless = True
         self.uc = True
         self.binary_location = "/usr/bin/chromium"
         self.chromium_arg = "no-sandbox,disable-dev-shm-usage"
