@@ -9,4 +9,6 @@ async def start_handler(message: Message):
     return await message.answer("""/account - Создать аккаунт
 /accounts - Активные аккаунты
 /parsing - Начать парсинг
-/account_deactivate ID аккаунта - Отключить аккаунт""")
+/account_deactivate ID аккаунта - Отключить аккаунт
+/account_set_message ID аккаунта - Изменить текст на аккаунте
+""")

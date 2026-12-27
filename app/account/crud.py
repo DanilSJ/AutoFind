@@ -62,4 +62,21 @@ async def deactivate_account(
     await session.commit()
     return account
 
+async def set_message_account(
+    session: AsyncSession,
+    account_id: int,
+    message: str,
+) -> Account | None:
+    stmt = select(Account).where(Account.id == account_id)
+    result = await session.execute(stmt)
+    account = result.scalar_one_or_none()
+
+    if not account:
+        return None
+
+    account.message = message
+
+    await session.commit()
+    return account
+
 

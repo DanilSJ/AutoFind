@@ -5,7 +5,7 @@ from aiogram.filters import Command, CommandObject
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import Message
-from app.account.crud import create_account, get_accounts, deactivate_account
+from app.account.crud import create_account, get_accounts, deactivate_account, set_message_account
 from core.models import db_helper
 
 
@@ -28,6 +28,10 @@ class AccountStates(StatesGroup):
     seller = State()
     bearer = State()
     localstorage = State()
+    message = State()
+
+class AccountSetMessageStates(StatesGroup):
+    account_id = State()
     message = State()
 
 
@@ -77,6 +81,47 @@ async def account_deactivate(message: Message, command: CommandObject):
         await deactivate_account(session=session, account_id=account_id)
 
     return await message.answer("Аккаунт отключен")
+
+@router.message(Command("account_set_message"))
+async def account_set_message(message: Message, command: CommandObject, state: FSMContext,):
+    if not command.args:
+        return await message.answer(
+            "Укажите идентификатор аккаунта.\n"
+            "Пример: /account_set_message 20"
+        )
+
+    account_id = int(command.args)
+
+    await state.update_data(account_id=account_id)
+    await state.set_state(AccountSetMessageStates.message)
+
+    return await message.answer("Напишите новое сообщение")
+
+@router.message(
+    AccountSetMessageStates.message,
+    F.text
+)
+async def account_get_set_message(
+    message: Message,
+    state: FSMContext,
+):
+    await state.update_data(message = message.text)
+
+    data = await state.get_data()
+
+    async with db_helper.scoped_session_dependency() as session:
+        await state.clear()
+
+        try:
+            await set_message_account(
+                session=session,
+                account_id=data['account_id'],
+                message=data['message'],
+            )
+            return await message.answer("Вы успешно обновили сообщение")
+        except Exception as e:
+            return await message.answer(f"Ошибка не удалось обновить сообщение {e}")
+
 
 @router.message(
     AccountStates.waiting_for_file,
