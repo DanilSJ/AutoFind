@@ -29,6 +29,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./cookies:/app/app/cookies
+      - ./localstorage:/app/app/localstorage
 
 volumes:
   postgres_data:
