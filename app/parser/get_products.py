@@ -51,6 +51,8 @@ class Products:
                 raise CookiesExpiredError("Cookies expired")
 
             if response.status_code != 200:
+                print(response.status_code)
+                print(response.json())
                 continue
 
             products = response.json().get("products", [])
