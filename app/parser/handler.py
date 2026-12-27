@@ -58,42 +58,42 @@ async def parsing(message: Message):
                         brand=db_account.brand,
                         seller=db_account.seller,
                     )
-                    if not products:
-                        await message.answer(f" [{db_account.id}] {db_account.account_name} - Не удалось собрать товары")
-                        continue
-
-                    basket = Basket(
-                        cookies=cookies,
-                        headers=headers,
-                        device_id=device_id,
-                    )
-
-                    basket_count = 0
-                    for product in products[:settings.WB_LIMIT_PRODUCT]:
-                        res = basket.add_basket(
-                            product_id=product["id"],
-                            option_id=product["option_id"],
-                            price=product["price"],
-                            category_id=product["category_id"],
-                        )
-
-                        if res.status_code == 200 and res.json()["state"] == 0:
-                            basket_count += 1
-
-                    try:
-                        order = Order(
-                            cookies=cookies,
-                            headers=headers,
-                            device_id=device_id,
-                            localstorage=BASE_DIR / db_account.localstorage
-                        )
-
-                        await asyncio.to_thread(order.create_order)
-
-                        delete_order = await asyncio.to_thread(order.delete_order)
-                    except Exception as e:
-                        await message.answer(f"[{db_account.id}] {db_account.account_name} - {e}")
-                        continue
+                    # if not products:
+                    #     await message.answer(f" [{db_account.id}] {db_account.account_name} - Не удалось собрать товары")
+                    #     continue
+                    #
+                    # basket = Basket(
+                    #     cookies=cookies,
+                    #     headers=headers,
+                    #     device_id=device_id,
+                    # )
+                    #
+                    # basket_count = 0
+                    # for product in products[:settings.WB_LIMIT_PRODUCT]:
+                    #     res = basket.add_basket(
+                    #         product_id=product["id"],
+                    #         option_id=product["option_id"],
+                    #         price=product["price"],
+                    #         category_id=product["category_id"],
+                    #     )
+                    #
+                    #     if res.status_code == 200 and res.json()["state"] == 0:
+                    #         basket_count += 1
+                    #
+                    # try:
+                    #     order = Order(
+                    #         cookies=cookies,
+                    #         headers=headers,
+                    #         device_id=device_id,
+                    #         localstorage=BASE_DIR / db_account.localstorage
+                    #     )
+                    #
+                    #     await asyncio.to_thread(order.create_order)
+                    #
+                    #     delete_order = await asyncio.to_thread(order.delete_order)
+                    # except Exception as e:
+                    #     await message.answer(f"[{db_account.id}] {db_account.account_name} - {e}")
+                    #     continue
 
                     wb_message = WBMessage(
                         cookies=cookies,
@@ -126,10 +126,8 @@ async def parsing(message: Message):
 
                     await message.answer(f"""
                                 [{db_account.id}] {db_account.account_name} - Аккаунт отработал
-    Получено заказов: {len(products)}
-    Добавлено в корзину: {basket_count}
-    Оформило возвратов: {delete_order}
-    Отправлено сообщений: {send_message_count}""")
+Получено заказов: {len(products)}
+Отправлено сообщений: {send_message_count}""")
             except CookiesExpiredError:
                 await deactivate_account(session, db_account.id)
                 await message.answer(f"[{db_account.id}] {db_account.account_name} - Cookies или LocalStorage истек необходимо создать новый аккаунт, для других аккаунтов парсинг продолжится")
