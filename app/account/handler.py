@@ -158,11 +158,10 @@ async def account_rating(
     message: Message,
     state: FSMContext,
 ):
-    await state.update_data(rating = message.text)
-
     if not message.text.isdigit():
         return await message.answer("Введите число!")
 
+    await state.update_data(rating = message.text)
     await state.set_state(AccountStates.brand)
 
 
@@ -176,10 +175,9 @@ async def account_brand(
     message: Message,
     state: FSMContext,
 ):
-    if message.text == "0":
-        await state.update_data(brand=None)
+    brand = None if message.text.strip() == "0" else message.text.strip()
 
-    await state.update_data(brand = message.text)
+    await state.update_data(brand = brand)
     await state.set_state(AccountStates.seller)
 
 
@@ -193,10 +191,9 @@ async def account_seller(
     message: Message,
     state: FSMContext,
 ):
-    if message.text == "0":
-        await state.update_data(seller=None)
+    seller = None if message.text.strip() == "0" else message.text.strip()
 
-    await state.update_data(seller = message.text)
+    await state.update_data(seller = seller)
     await state.set_state(AccountStates.bearer)
 
     return await message.answer("Напишите Authorization Bearer")
