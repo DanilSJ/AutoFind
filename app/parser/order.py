@@ -95,6 +95,8 @@ class Order:
             sb.scroll_to(checkout_btn)
             sb.click(checkout_btn)
 
+            time.sleep(2)
+
     def delete_order(self) -> int:
         with SB(
                 browser=self.browser,
