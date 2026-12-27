@@ -31,6 +31,8 @@ async def parsing(message: Message):
 
         for db_account in db_accounts:
             try:
+                await message.answer(f" [{db_account.id}] {db_account.name} - Начался парсинг")
+
                 user_agent = UserAgent().chrome
 
                 cookies = load_cookies(BASE_DIR / db_account.cookies_name)
@@ -55,6 +57,9 @@ async def parsing(message: Message):
                     brand=db_account.brand,
                     seller=db_account.seller,
                 )
+                if not products:
+                    await message.answer(f" [{db_account.id}] {db_account.name} - Не удалось собрать товары")
+                    continue
 
                 basket = Basket(
                     cookies=cookies,
@@ -115,14 +120,14 @@ async def parsing(message: Message):
                     )
 
                 await message.answer(f"""
-                            Аккаунт ([{db_account.id}] {db_account.name}) отработал
+                            [{db_account.id}] {db_account.name} - Аккаунт отработал
                             Получено заказов: {len(products)}
                             Добавлено в корзину: {basket_count}
                             Оформило возвратов: {delete_order}
                             Отправлено сообщений: {send_message_count}""")
             except CookiesExpiredError:
                 await deactivate_account(session, db_account.id)
-                await message.answer("Cookies или LocalStorage истек необходимо создать новый аккаунт, для других аккаунтов парсинг продолжится")
+                await message.answer(f"[{db_account.id}] {db_account.name} - Cookies или LocalStorage истек необходимо создать новый аккаунт, для других аккаунтов парсинг продолжится")
                 continue
 
         return await message.answer("Все аккаунты отработали")
