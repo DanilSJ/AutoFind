@@ -109,7 +109,7 @@ async def parsing(message: Message):
                         message=db_account.message,
                     )
 
-                    if res.status_code == 200:
+                    if res and res.status_code == 200:
                         send_message_count += 1
 
                     await create_product(
