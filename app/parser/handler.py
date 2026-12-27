@@ -117,7 +117,7 @@ async def parsing(message: Message):
                         product_id=product["id"],
                         name=product["name"],
                         message=db_account.message,
-                        category=product["category_id"],
+                        category=db_account.category,
                         brand=product["brand"],
                         seller=product["seller"],
                         success=True,

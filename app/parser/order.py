@@ -82,7 +82,7 @@ class Order:
             sb.refresh()
 
             checkout_btn = '[data-testid="basket-checkout-button"]'
-
+            print("TEST1")
             sb.wait_for_element_visible(checkout_btn, timeout=30)
             sb.scroll_to(checkout_btn)
             sb.click(checkout_btn)
@@ -90,7 +90,7 @@ class Order:
             time.sleep(2)
 
             checkout_btn = '[data-testid="basket-submit-order-button"]'
-
+            print("TEST2")
             sb.wait_for_element_visible(checkout_btn, timeout=30)
             sb.scroll_to(checkout_btn)
             sb.click(checkout_btn)
