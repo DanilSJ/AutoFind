@@ -41,6 +41,8 @@ class WBMessage:
         )
 
         if response.status_code != 200:
+            print(response.status_code)
+            print(response.json())
             return []
 
         if response.status_code == 498:
