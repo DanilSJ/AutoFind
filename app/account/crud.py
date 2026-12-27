@@ -10,11 +10,11 @@ async def create_account(
     category: str,
     category_url: str,
     rating: int,
-    brand: str,
-    seller: str,
     bearer: str,
     localstorage: str,
     message: str,
+    brand: str | None = None,
+    seller: str | None = None,
 ) -> Account:
     account = Account(
         account_name=account_name,
