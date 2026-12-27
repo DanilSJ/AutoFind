@@ -50,8 +50,6 @@ class Products:
             if response.status_code == 498:
                 raise CookiesExpiredError("Cookies expired")
 
-            print(f"Page: {page} {response.status_code} {response.json()}")
-
             if response.status_code != 200:
                 print(response.status_code)
                 print(response.json())
@@ -73,18 +71,18 @@ class Products:
                 if brand is not None and product.get("brand") != brand:
                     continue
 
-                sizes = product.get("sizes", [])
-                size = sizes[0] if sizes else {}
+                # sizes = product.get("sizes", [])
+                # size = sizes[0] if sizes else {}
+                #
+                # price_data = size.get("price", {})
 
-                price_data = size.get("price", {})
+                # basic_price = price_data.get("basic", 0)
+                # product_price = price_data.get("product", 0)
 
-                basic_price = price_data.get("basic", 0)
-                product_price = price_data.get("product", 0)
-
-                discount = (
-                    round((1 - product_price / basic_price) * 100)
-                    if basic_price else 0
-                )
+                # discount = (
+                #     round((1 - product_price / basic_price) * 100)
+                #     if basic_price else 0
+                # )
 
                 result.append({
                     "id": product.get("id"),
