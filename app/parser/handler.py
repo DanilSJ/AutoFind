@@ -112,8 +112,7 @@ async def parsing(message: Message):
                                 message=db_account.message,
                             )
                         except Exception as e:
-                            await message.answer(f"[{db_account.id}] {db_account.account_name} - Не удалось отправить сообщение ({e})")
-                            continue
+                            print(f"[{db_account.id}] {db_account.account_name} - Не удалось отправить сообщение ({e})")
 
                         if res and res.status_code == 200:
                             send_message_count += 1
