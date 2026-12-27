@@ -50,6 +50,8 @@ class Products:
             if response.status_code == 498:
                 raise CookiesExpiredError("Cookies expired")
 
+            print(f"Page: {page} {response.status_code} {response.json()}")
+
             if response.status_code != 200:
                 print(response.status_code)
                 print(response.json())
