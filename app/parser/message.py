@@ -37,7 +37,7 @@ class WBMessage:
             'https://www.wildberries.ru/__internal/chat/api/sellers-chat-1/v5/client/send',
             cookies=self.cookies,
             headers=self.headers,
-            data=data,
+            json=data,
         )
 
         if response.status_code != 200:
