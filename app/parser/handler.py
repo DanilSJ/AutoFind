@@ -58,6 +58,7 @@ async def parsing(message: Message):
                         brand=db_account.brand,
                         seller=db_account.seller,
                     )
+
                     # if not products:
                     #     await message.answer(f" [{db_account.id}] {db_account.account_name} - Не удалось собрать товары")
                     #     continue
@@ -104,11 +105,15 @@ async def parsing(message: Message):
                     send_message_count = 0
 
                     for product in products[:settings.WB_LIMIT_PRODUCT]:
-                        res = wb_message.send_message(
-                            product_id=product["id"],
-                            name=product["name"],
-                            message=db_account.message,
-                        )
+                        try:
+                            res = wb_message.send_message(
+                                product_id=product["id"],
+                                name=product["name"],
+                                message=db_account.message,
+                            )
+                        except Exception as e:
+                            await message.answer(f"[{db_account.id}] {db_account.account_name} - Не удалось отправить сообщение ({e})")
+                            continue
 
                         if res and res.status_code == 200:
                             send_message_count += 1
