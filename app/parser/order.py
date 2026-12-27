@@ -15,9 +15,27 @@ class Order:
         self.browser = "chrome"
         self.headless = True
         self.uc = True
-        self.xvfb = True
+        self.xvfb = False
         self.binary_location = "/usr/bin/chromium"
-        self.chromium_arg = "no-sandbox,disable-dev-shm-usage"
+
+        self.chromium_arg = (
+            "no-sandbox,"
+            "disable-dev-shm-usage,"
+            "disable-gpu,"
+            "disable-extensions,"
+            "disable-background-networking,"
+            "disable-sync,"
+            "disable-translate,"
+            "disable-default-apps,"
+            "disable-notifications,"
+            "disable-background-timer-throttling,"
+            "disable-renderer-backgrounding,"
+            "disable-backgrounding-occluded-windows,"
+            "mute-audio,"
+            "no-first-run,"
+            "no-default-browser-check,"
+            "blink-settings=imagesEnabled=false"
+        )
 
     def _cookies(self, sb):
         cookies = [
