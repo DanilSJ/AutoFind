@@ -166,7 +166,7 @@ async def account_rating(
     await state.set_state(AccountStates.brand)
 
 
-    return await message.answer("Напишите бренд")
+    return await message.answer("Напишите бренд (если написать 0 значит не учитывается фильтр)")
 
 @router.message(
     AccountStates.brand,
@@ -176,11 +176,14 @@ async def account_brand(
     message: Message,
     state: FSMContext,
 ):
+    if message.text == "0":
+        await state.update_data(brand=None)
+
     await state.update_data(brand = message.text)
     await state.set_state(AccountStates.seller)
 
 
-    return await message.answer("Напишите продавца")
+    return await message.answer("Напишите продавца (если написать 0 значит не учитывается фильтр)")
 
 @router.message(
     AccountStates.seller,
@@ -190,6 +193,9 @@ async def account_seller(
     message: Message,
     state: FSMContext,
 ):
+    if message.text == "0":
+        await state.update_data(seller=None)
+
     await state.update_data(seller = message.text)
     await state.set_state(AccountStates.bearer)
 
@@ -200,7 +206,7 @@ async def account_seller(
     AccountStates.bearer,
     F.text
 )
-async def account_seller(
+async def account_bearer(
     message: Message,
     state: FSMContext,
 ):
