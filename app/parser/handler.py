@@ -117,6 +117,10 @@ async def parsing(message: Message):
 
                         if res and res.status_code == 200:
                             send_message_count += 1
+                        else:
+                            print(res.status_code)
+                            print(res.json())
+                            continue
 
                         await create_product(
                             session=session,
