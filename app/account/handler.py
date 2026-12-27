@@ -41,16 +41,15 @@ async def accounts(message: Message):
             return await message.answer("Нет активных аккаунтов")
 
         for db_account in db_accounts:
-            mess += f"""
-            id: {db_account.id}
-            Название: {db_account.account_name}
-            Cookies: {db_account.cookies_name}
-            Категория: {db_account.category}
-            Категория ссылка: {db_account.category_url}
-            Количество отзывов: {db_account.rating}
-            Бренд: {db_account.brand}
-            Продавец: {db_account.seller}
-            Активен?: {db_account.is_active}\n\n
+            mess += f"""id: {db_account.id}
+Название: {db_account.account_name}
+Cookies: {db_account.cookies_name}
+Категория: {db_account.category}
+Категория ссылка: {db_account.category_url}
+Количество отзывов: {db_account.rating}
+Бренд: {db_account.brand}
+Продавец: {db_account.seller}
+Активен?: {db_account.is_active}\n\n
             """
 
     return await message.answer(mess)
