@@ -80,3 +80,24 @@ async def set_message_account(
     return account
 
 
+
+async def set_category_account(
+    session: AsyncSession,
+    account_id: int,
+    category: str,
+    category_url: str,
+) -> Account | None:
+    stmt = select(Account).where(Account.id == account_id)
+    result = await session.execute(stmt)
+    account = result.scalar_one_or_none()
+
+    if not account:
+        return None
+
+    account.category = category
+    account.category_url = category_url
+
+    await session.commit()
+    return account
+
+

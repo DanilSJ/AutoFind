@@ -11,4 +11,5 @@ async def start_handler(message: Message):
 /parsing - Начать парсинг
 /account_deactivate ID аккаунта - Отключить аккаунт
 /account_set_message ID аккаунта - Изменить текст на аккаунте
+/account_set_category ID аккаунта - Изменить категорию на аккаунте
 """)
