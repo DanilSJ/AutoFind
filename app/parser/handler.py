@@ -79,16 +79,19 @@ async def parsing(message: Message):
                     if res.status_code == 200 and res.json()["state"] == 0:
                         basket_count += 1
 
-                order = Order(
-                    cookies=cookies,
-                    headers=headers,
-                    device_id=device_id,
-                    localstorage=BASE_DIR / db_account.localstorage
-                )
+                try:
+                    order = Order(
+                        cookies=cookies,
+                        headers=headers,
+                        device_id=device_id,
+                        localstorage=BASE_DIR / db_account.localstorage
+                    )
 
-                await asyncio.to_thread(order.create_order)
+                    await asyncio.to_thread(order.create_order)
 
-                delete_order = await asyncio.to_thread(order.delete_order)
+                    delete_order = await asyncio.to_thread(order.delete_order)
+                except Exception as e:
+                    await message.answer(f"[{db_account.id}] {db_account.account_name} - {e}")
 
                 wb_message = WBMessage(
                     cookies=cookies,
