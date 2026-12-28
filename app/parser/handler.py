@@ -47,20 +47,26 @@ async def parsing(message: Message):
                         bearer=db_account.bearer
                     )
 
-                    products = Products(
-                        cookies=cookies,
-                        headers=headers,
-                        query=db_account.category
-                    )
+                    try:
+                        products = Products(
+                            cookies=cookies,
+                            headers=headers,
+                            query=db_account.category
+                        )
 
-                    products = products.get_products(
-                        rating=db_account.rating,
-                        brand=db_account.brand,
-                        seller=db_account.seller,
-                    )
+                        products = products.get_products(
+                            rating=db_account.rating,
+                            brand=db_account.brand,
+                            seller=db_account.seller,
+                        )
 
-                    if not products:
-                        await message.answer(f" [{db_account.id}] {db_account.account_name} - Не удалось собрать товары")
+                        if not products:
+                            await message.answer(
+                                f" [{db_account.id}] {db_account.account_name} - Не удалось собрать товары")
+                            continue
+                    except Exception as e:
+                        await message.answer(
+                            f" [{db_account.id}] {db_account.account_name} - Произошла ошибка ({e})")
                         continue
 
                     # basket = Basket(

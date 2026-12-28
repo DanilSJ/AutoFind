@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 def get_headers(url: str, device_id: str, user_agent: str, bearer: str) -> dict:
     return {
             'accept': '*/*',
@@ -5,7 +7,7 @@ def get_headers(url: str, device_id: str, user_agent: str, bearer: str) -> dict:
             'authorization': f'Bearer {bearer}',
             'deviceid': device_id,
             'priority': 'u=1, i',
-            'referer': url,
+            'referer': quote(url, safe=":/?=&%"),
             'sec-ch-ua': '"Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"',
             'sec-ch-ua-mobile': '?1',
             'sec-ch-ua-platform': '"Android"',
